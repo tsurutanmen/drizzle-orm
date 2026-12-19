@@ -72,6 +72,7 @@ export class PgCustomColumn<T extends ColumnBaseConfig<'custom', 'PgCustomColumn
 		this.sqlName = config.customTypeParams.dataType(config.fieldConfig);
 		this.mapTo = config.customTypeParams.toDriver;
 		this.mapFrom = config.customTypeParams.fromDriver;
+		this.selectFromDb = config.customTypeParams.selectFromDb;
 	}
 
 	getSQLType(): string {
@@ -195,6 +196,20 @@ export interface CustomTypeParams<T extends CustomTypeValues> {
 	 * ```
 	 */
 	fromDriver?: (value: T['driverData']) => T['data'];
+
+	/**
+	 * Optional SQL transform applied whenever the column is selected from the
+	 * database, for types whose stored representation is not directly usable
+	 * (e.g. PostGIS geometry). Receives the column reference and returns the
+	 * expression to select instead; the result is still passed to `fromDriver`.
+	 * @example
+	 * ```ts
+	 * selectFromDb(column) {
+	 *   return sql`ST_AsText(${column})`;
+	 * }
+	 * ```
+	 */
+	selectFromDb?: (column: SQL) => SQL;
 }
 
 /**

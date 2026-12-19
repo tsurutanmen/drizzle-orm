@@ -242,7 +242,13 @@ export class PgDialect {
 						chunk.push(sql` as ${sql.identifier(field.fieldAlias)}`);
 					}
 				} else if (is(field, Column)) {
-					if (isSingleTable) {
+					if (field.selectFromDb) {
+						chunk.push(
+							field.selectFromDb(
+								isSingleTable ? sql`${sql.identifier(this.casing.getColumnCasing(field))}` : sql`${field}`,
+							),
+						);
+					} else if (isSingleTable) {
 						chunk.push(sql.identifier(this.casing.getColumnCasing(field)));
 					} else {
 						chunk.push(field);
@@ -1360,6 +1366,8 @@ export class PgDialect {
 							? sql`${sql.identifier(`${tableAlias}_${tsKey}`)}.${sql.identifier('data')}`
 							: is(field, SQL.Aliased)
 							? field.sql
+							: is(field, Column) && field.selectFromDb
+							? field.selectFromDb(sql`${field}`)
 							: field
 					),
 					sql`, `,

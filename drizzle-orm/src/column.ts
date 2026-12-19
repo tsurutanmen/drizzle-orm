@@ -85,6 +85,13 @@ export abstract class Column<
 	readonly enumValues: T['enumValues'] = undefined;
 	readonly generated: GeneratedColumnConfig<T['data']> | undefined = undefined;
 	readonly generatedIdentity: GeneratedIdentityConfig | undefined = undefined;
+	/**
+	 * Optional SQL transform applied when this column is read from the database
+	 * (select lists, `returning`, relational queries). Set by `customType`'s
+	 * `selectFromDb` option; receives the column reference and returns the
+	 * expression to select instead, e.g. `sql`ST_AsText(${column})``.
+	 */
+	selectFromDb?: (column: SQL) => SQL;
 
 	protected config: ColumnRuntimeConfig<T['data'], TRuntimeConfig>;
 
